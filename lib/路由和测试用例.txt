@@ -1,0 +1,191 @@
+后台：
+一、后台菜单管理路由：
+GET  /admin/menu/index      - 查询菜单列表
+POST /admin/menu/add        - 添加菜单
+POST /admin/menu/edit       - 编辑菜单
+POST /admin/menu/delete     - 删除菜单
+
+测试用例：
+# 查询所有菜单（树形结构）
+curl http://localhost:8000/admin/menu/index
+
+# 查询指定父菜单下的子菜单
+curl "http://localhost:8000/admin/menu/index?pid=1"
+
+# 搜索菜单
+curl "http://localhost:8000/admin/menu/index?keyword=系统"
+
+# 添加菜单
+curl -X POST -d "pid=1&title=系统设置&route=system/setting/" http://localhost:8000/admin/menu/add
+
+# 编辑菜单
+curl -X POST -d "id=8&title=系统配置&route=system/config/" http://localhost:8000/admin/menu/edit
+
+# 删除菜单
+curl -X POST -d "id=8" http://localhost:8000/admin/menu/delete
+
+二、权限管理路由
+GET  /admin/permission/index       - 查询权限列表
+POST /admin/permission/add         - 添加权限
+POST /admin/permission/edit        - 编辑权限
+POST /admin/permission/delete      - 删除权限
+GET  /admin/permission/roles       - 查询权限关联的角色
+
+测试用例：
+# 查询所有权限
+curl http://localhost:8000/admin/permission/index
+
+# 查询指定类型的权限（menu菜单/button按钮）
+curl "http://localhost:8000/admin/permission/index?type=menu"
+
+# 查询指定菜单下的权限
+curl "http://localhost:8000/admin/permission/index?menu_id=2"
+
+# 搜索权限
+curl "http://localhost:8000/admin/permission/index?keyword=用户"
+
+# 查询启用的权限
+curl "http://localhost:8000/admin/permission/index?status=1"
+
+# 添加菜单权限
+curl -X POST -d "type=menu&name=订单管理&code=order&menu_id=1&description=订单管理菜单权限&status=1" http://localhost:8000/admin/permission/add
+
+# 添加按钮权限
+curl -X POST -d "type=button&name=订单添加&code=order/add&menu_id=1&description=订单添加按钮权限&status=1" http://localhost:8000/admin/permission/add
+
+# 添加权限（保存4个字段）
+curl -X POST -d "type=menu&name=产品管理&code=product&menu_id=1&data_columns=name,number,price,product_id&description=产品管理菜单权限&status=1" http://localhost:8000/admin/permission/add
+# 结果：data_columns = ["name","number","price","product_id"]
+
+# 编辑权限（修改为2个字段）
+curl -X POST -d "id=19&name=产品管理修改&code=product&menu_id=1&data_columns=name,price&description=产品管理菜单权限修改&status=1" http://localhost:8000/admin/permission/edit
+# 结果：data_columns = ["name","price"]
+
+# 清空权限
+curl -X POST -d "id=19&name=产品管理修改&code=product&menu_id=1&data_columns=&description=产品管理菜单权限修改&status=1" http://localhost:8000/admin/permission/edit
+# 结果：data_columns = null
+
+# 删除权限
+curl -X POST -d "id=19" http://localhost:8000/admin/permission/delete
+
+# 查询权限关联的角色
+curl "http://localhost:8000/admin/permission/roles?id=1"
+
+三、角色管理路由
+GET  /admin/role/index              - 查询角色列表（树形结构）
+POST /admin/role/add                - 添加角色
+POST /admin/role/edit               - 编辑角色
+POST /admin/role/delete             - 删除角色
+GET  /admin/role/permissions        - 查询角色的权限（不包括继承）
+POST /admin/role/assignPermissions  - 分配权限给角色
+GET  /admin/role/allPermissions     - 查询角色的所有权限（包括继承）
+
+# 查询所有角色（树形结构）
+curl http://localhost:8000/admin/role/index
+
+# 查询指定父角色下的子角色
+curl "http://localhost:8000/admin/role/index?pid=2"
+
+# 搜索角色
+curl "http://localhost:8000/admin/role/index?keyword=管理员"
+
+# 查询启用的角色
+curl "http://localhost:8000/admin/role/index?status=1"
+
+# 添加顶级角色
+curl -X POST -d "pid=0&name=运营人员&code=operator&description=运营人员角色&status=1" http://localhost:8000/admin/role/add
+
+# 添加子角色（继承父角色）
+curl -X POST -d "pid=2&name=部门经理&code=dept_manager&description=部门经理，继承管理员权限&status=1" http://localhost:8000/admin/role/add
+
+# 编辑角色
+curl -X POST -d "id=6&name=运营主管&code=operator&description=运营主管角色&status=1" http://localhost:8000/admin/role/edit
+
+# 删除角色
+curl -X POST -d "id=6" http://localhost:8000/admin/role/delete
+
+# 查询角色的权限（不包括继承的）
+curl "http://localhost:8000/admin/role/permissions?id=2"
+
+# 查询角色的所有权限（包括继承的）
+curl "http://localhost:8000/admin/role/allPermissions?id=3"
+
+# 分配权限给角色
+curl -X POST -d "id=2&permission_ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18" http://localhost:8000/admin/role/assignPermissions
+
+# 清空角色权限
+curl -X POST -d "id=2&permission_ids=" http://localhost:8000/admin/role/assignPermissions
+
+四、登录验证路由
+ POST /admin/login                  - 用户登录
+ POST /admin/logout                 - 用户退出
+ GET  /admin/info                   - 获取当前登录用户信息
+ 
+# 设备1登录
+curl -c device1_cookies.txt -X POST http://localhost:8000/admin/login -d "username=admin&password=admin123"
+
+# 设备1访问受保护路由（成功）
+curl -b device1_cookies.txt http://localhost:8000/admin/user/index
+
+# 设备2登录
+curl -c device2_cookies.txt -X POST http://localhost:8000/admin/login -d "username=admin&password=admin123"
+
+# 设备2访问受保护路由（成功）
+curl -b device2_cookies.txt http://localhost:8000/admin/user/index
+
+# 设备1再次访问受保护路由（失败，返回"账号在其他设备登录，请重新登录"）
+curl -b device1_cookies.txt http://localhost:8000/admin/user/index
+
+# 设备1重新登录
+curl -c device1_cookies.txt -X POST http://localhost:8000/admin/login -d "username=admin&password=admin123"
+
+# 设备1访问受保护路由（成功）
+curl -b device1_cookies.txt http://localhost:8000/admin/user/index
+
+# 设备2再次访问受保护路由（失败）
+curl -b device2_cookies.txt http://localhost:8000/admin/user/index
+
+===============================================================================================================================================================================
+API：
+## 一、公共路由（无需认证）
+  GET /api/                      - API模块访问成功
+  GET /api/index                 - API模块访问成功
+  GET /api/info                  - API信息
+
+# 测试API模块访问
+curl -X GET http://localhost:8000/api/index
+
+# 测试API信息
+curl -X GET http://localhost:8000/api/info
+
+## 二、登录验证路由（无需认证）
+  POST /api/auth/login           - 用户登录
+  POST /api/auth/refresh         - 刷新Token
+  POST /api/auth/logout          - 用户退出
+
+# 用户登录
+curl -X POST http://localhost:8000/api/auth/login -H "Content-Type: application/json" -d '{"username":"admin","password":"admin123"}'
+
+# 刷新Token
+curl -X POST http://localhost:8000/api/auth/refresh -H "Content-Type: application/json" -d '{"refresh_token":"your_refresh_token"}'
+
+# 用户退出
+curl -X POST http://localhost:8000/api/auth/logout -H "Content-Type: application/json" -H "Authorization: Bearer your_token"
+
+## 三、用户管理路由（需要认证）
+  GET /api/auth/me               - 获取当前登录用户信息
+  GET /api/user                  - 获取用户信息
+  POST /api/user/update          - 更新用户信息
+  POST /api/user/change-password - 修改密码
+
+# 获取当前登录用户信息
+curl -X GET http://localhost:8000/api/auth/me -H "Authorization: Bearer your_token"
+
+# 获取用户信息
+curl -X GET http://localhost:8000/api/user -H "Authorization: Bearer your_token"
+
+# 更新用户信息
+curl -X POST http://localhost:8000/api/user/update -H "Content-Type: application/json" -H "Authorization: Bearer your_token" -d '{"nickname":"新昵称","email":"new@example.com","phone":"13800138000"}'
+
+# 修改密码
+curl -X POST http://localhost:8000/api/user/change-password -H "Content-Type: application/json" -H "Authorization: Bearer your_token" -d '{"old_password":"admin123","new_password":"newpassword"}'
